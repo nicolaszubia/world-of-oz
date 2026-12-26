@@ -54,7 +54,7 @@
   #newmap:hover{background:rgba(201,170,105,.2)}
   #heal{all:unset;position:fixed;right:14px;top:14px;cursor:pointer;font-size:12px;color:#cfc8b4;background:rgba(16,18,24,.82);border:1px solid rgba(201,170,105,.55);border-radius:6px;padding:8px 12px}
   #heal:hover{background:rgba(201,170,105,.2)}
-  @media (max-width:760px){ #progress,#mini{display:none} .hero-btn{min-width:0;padding-right:8px} .hero-btn .rl,.hero-btn .k{display:none} #hint{font-size:11px;top:60px} #heal{top:auto;bottom:78px} }
+  @media (max-width:760px){ .hero-btn{min-width:0;padding-right:8px} .hero-btn .rl,.hero-btn .k{display:none} #hint{font-size:11px;top:60px} #heal{top:auto;bottom:78px} }
   body:not(.playing) .hud{display:none!important}
   body:not(.playing) #game{visibility:hidden}
   #goal{left:14px;top:72px;font-size:12.5px;line-height:1.55;color:#cfc8b4}
@@ -220,21 +220,51 @@
   @media(max-width:600px){#modal:is(.lose,.win) .box{width:85vw}#modal:is(.lose,.win) .defeat-art{width:116%;margin-left:-8%;margin-bottom:-20%}#modal:is(.lose,.win) .mpanel{padding-top:22%}}
   #modal.win h2{color:#f0d58e}
   #modal.win .mstats .sub{text-align:center;font-size:16px;color:#e8d29c;margin-bottom:6px}
+
+  /* barra de poderes, mapa fantasma y pausa */
+  #powers{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;padding:8px 10px;z-index:20;border-radius:14px;background:linear-gradient(180deg,rgba(32,30,38,.82),rgba(12,13,19,.86));border:1px solid rgba(201,170,105,.55);box-shadow:0 6px 24px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.45)}
+  .pw{all:unset;box-sizing:border-box;position:relative;width:66px;height:66px;border-radius:10px;cursor:pointer;overflow:hidden;background:linear-gradient(#1d2336,#0e121f);border:1px solid #5b4f33;display:flex;align-items:center;justify-content:center;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .pw svg{width:30px;height:30px;stroke:#e8d29c;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;position:relative;margin-top:-6px}
+  .pw .k{position:absolute;top:3px;left:6px;font:700 11px Inter,sans-serif;color:#c9aa69}
+  .pw .nm{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:600 8.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a99f86}
+  .pw .chg{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(rgba(190,150,255,.55),rgba(110,60,210,.55));transition:height .25s}
+  .pw:hover{border-color:#b69a64}
+  .pw.sel{border-color:#f0d58e;box-shadow:0 0 0 2px rgba(240,213,142,.55),0 0 20px rgba(232,201,122,.4);transform:translateY(-5px)}
+  .pw.lock{opacity:.4;cursor:default}
+  .pw.lock svg{stroke:#8a8472}
+  .pw.ray svg{stroke:#cdb4ff}
+  .pw.ray.off svg{stroke:#6f6685}
+  .pw.ray.ready{border-color:#c8a2ff;box-shadow:0 0 16px rgba(176,130,255,.75);animation:pwready .9s infinite alternate}
+  .pw.ray.ready svg{stroke:#fff;fill:rgba(220,190,255,.5)}
+  @keyframes pwready{from{box-shadow:0 0 10px rgba(176,130,255,.5)}to{box-shadow:0 0 22px rgba(190,150,255,.95)}}
+  body.playing #mana{display:none!important}
+  #mini{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(74vw,760px);z-index:25;pointer-events:none;opacity:0;transition:opacity .22s;padding:0}
+  #mini.on{opacity:.8}
+  #mini canvas{display:block;width:100%;height:auto;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+  #pause{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,8,16,.62);backdrop-filter:blur(3px)}
+  #pause.on{display:flex}
+  #pause .pbox{width:min(340px,88vw);box-sizing:border-box;padding:26px 28px 20px;border-radius:14px;background:linear-gradient(160deg,rgba(21,33,44,.96),rgba(12,19,31,.97));border:1px solid #b69a64;box-shadow:0 20px 60px #000a,inset 0 0 0 5px #b69a6410;display:flex;flex-direction:column;gap:10px}
+  #pause h2{margin:0;text-align:center;font:700 30px/1 Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#f0d58e}
+  #pause .pdiv{display:flex;align-items:center;gap:12px;color:#c4a36e;margin:2px 0 6px}
+  #pause .pdiv:before,#pause .pdiv:after{content:"";flex:1;height:1px;background:#b69a6440}
+  #pause .pbox button{all:unset;box-sizing:border-box;position:static;display:flex;align-items:center;justify-content:center;height:46px;border-radius:8px;cursor:pointer;text-align:center;font:700 13px/1 Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#e8d29c;background:rgba(10,16,26,.7);border:1px solid #b69a64;transition:filter .2s,transform .2s,background .2s}
+  #pause .pbox button:hover{background:rgba(182,154,100,.18);transform:translateY(-1px)}
+  #pause .pbox button:focus-visible{outline:2px solid #fff4c0;outline-offset:2px}
+  #pause .pbox #p-resume{color:#2a1a08;border-color:#ffe0a4;background:linear-gradient(#f4d995,#d9ae62 55%,#b68a46);box-shadow:0 4px 16px #0006}
+  #pause .pbox #p-resume:hover{filter:brightness(1.1);background:linear-gradient(#f4d995,#d9ae62 55%,#b68a46)}
+  #pause .pk{margin:6px 0 0;text-align:center;font:11px Inter,sans-serif;color:#8f8a7a}
+  @media (max-width:760px){.pw{width:52px;height:52px}.pw svg{width:24px;height:24px}.pw .nm{display:none}#powers{gap:6px;bottom:10px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="title" class="panel hud">WORLD OF OZ<small>prototipo de mapa</small></div>
 <div id="hint" class="panel hud">Clic en un personaje para ver sus acciones · clic en el terreno para moverlo · arrastra para mover el mapa</div>
-<div id="progress" class="panel hud"><div class="row"><span>Explorado</span><b id="pct">0%</b></div><div class="bar"><div class="fill" id="fill"></div></div></div>
-<div id="mini" class="panel hud"><canvas id="miniCanvas" width="160" height="84"></canvas></div>
-<div id="party" class="panel hud"></div>
+<div id="mini" class="hud"><canvas id="miniCanvas" width="640" height="336"></canvas></div>
+<div id="powers" class="hud"></div>
 <div id="menu" class="hud"></div>
-<button id="center" class="hud">◎ Centrar</button>
-<button id="newmap" class="hud">🎲 Nuevo mapa</button>
-<button id="exit" class="hud">⌂ Mapa del mundo</button>
 <div id="goal" class="panel hud"></div>
-<button id="heal" class="hud">↺ Reiniciar nivel</button>
+<div id="pause" class="hud"><div class="pbox"><h2>Pausa</h2><div class="pdiv">◆</div><button id="p-resume">Continuar</button><button id="heal">↺ Reiniciar nivel</button><button id="center">◎ Centrar cámara</button><button id="newmap">🎲 Nuevo mapa</button><button id="exit">⌂ Mapa del mundo</button><p class="pk">1–5 poderes · clic derecho mover · doble clic correr · Tab mapa · P pausa</p></div></div>
 <div id="audio"><input type="range" id="vol" min="0" max="100" value="100" title="Volumen" aria-label="Volumen"><button id="mute" title="Silenciar">🔊</button></div>
 <div id="scr-home" class="screen on">
   <div id="home-fill"></div><div id="home-art"></div>
@@ -3232,7 +3262,7 @@ const clampCam=()=>{
   if(m>lim){camX=OX+u*lim/m*(N*TW/2);camY=OY+N*TH/2+v*lim/m*(N*TH/2)}
 };
 
-const party=document.getElementById('party');party.innerHTML='';
+const party=document.createElement('div');   // (las tarjetas de héroe ya no se muestran: la barra de abajo son los poderes)
 heroes.forEach((h,i)=>{
   const b=document.createElement('button');b.className='hero-btn';
   b.innerHTML=`<canvas class="ic" width="88" height="88"></canvas><span><div class="nm">${h.name}</div><div class="rl">${h.role}</div><div class="hp"><i></i></div></span><span class="k">${i+1}</span>`;
@@ -3240,15 +3270,37 @@ heroes.forEach((h,i)=>{
     const sp=charSprite(h.id,'idle',false,4);g.translate(44,44+61*1.7*2);g.scale(2*1.7,2*1.7);putSprite(g,0,0,sp,1.42/4)}
   b.addEventListener('click',()=>select(i,false));party.appendChild(b);h.btn=b;h.hpEl=b.querySelector('.hp i');
 });
-{const m=$('mana');m.classList.add('ingame');m.style.pointerEvents='auto';m.style.cursor='pointer';on(m,'click',()=>togglePower())}
-function togglePower(){
-  const m=cfg.getMana?cfg.getMana():0;
-  if(armed){armed=false;say('Rayo guardado',1500);updatePowerUI();return}
-  if(m<POWER_COST){say('Necesitas '+POWER_COST+' ◆ de maná para el Rayo (tienes '+m+')',3200);return}
-  armed=true;SFX.fx.charge();updatePowerUI();
-  say('⚡ Rayo cargado: tu próximo ataque a un monstruo lo fulminará · Q cancela',5200);
+/* ── barra de poderes: 5 casillas (teclas 1–5) ── */
+let power=0;   // casilla elegida: clic izquierdo = ejecutar
+const PW_BOLT='<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',PW_LOCK='<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 017 0v3"/>';
+const POWERS=[{nm:'Ataque',ic:HERO_ICON[heroes[0]?heroes[0].id:'knight']||HERO_ICON.knight},{nm:'Rayo',ic:PW_BOLT,ray:true},{nm:'',ic:PW_LOCK,lock:true},{nm:'',ic:PW_LOCK,lock:true},{nm:'',ic:PW_LOCK,lock:true}];
+const pwEls=[];
+{const box=$('powers');box.innerHTML='';
+  POWERS.forEach((p,i)=>{
+    const b=document.createElement('button');b.className='pw'+(p.ray?' ray off':'')+(p.lock?' lock':'');
+    b.innerHTML=`<div class="chg"></div><span class="k">${i+1}</span><svg viewBox="0 0 24 24" aria-hidden="true">${p.ic}</svg><span class="nm">${p.nm}</span>`;
+    b.title=p.lock?'Poder bloqueado':p.ray?'Rayo: se carga con el maná (40 ◆)':'Ataque básico';
+    on(b,'click',()=>selectPower(i));on(b,'pointerdown',e=>e.stopPropagation());
+    box.appendChild(b);pwEls.push(b);
+  });
 }
-function updatePowerUI(){const el=$('mana'),m=cfg.getMana?cfg.getMana():0;el.classList.toggle('ready',!armed&&m>=POWER_COST);el.classList.toggle('armed',armed);el.title=armed?'Rayo cargado (Q para guardarlo)':m>=POWER_COST?'¡Rayo listo! Clic o Q':'Maná: '+POWER_COST+' = Rayo'}
+function selectPower(i){
+  const m=cfg.getMana?cfg.getMana():0;
+  if(POWERS[i].lock){say('Poder bloqueado · próximamente',2200);return}
+  if(i===1&&m<POWER_COST){say('Rayo: necesitas '+POWER_COST+' ◆ de maná (tienes '+m+')',3200);return}
+  power=i;cv.style.cursor=i===1?'crosshair':'pointer';updatePowerUI();
+  if(i===1){SFX.fx.charge();say('⚡ Rayo elegido · clic izquierdo sobre un enemigo para fulminarlo',4200)}
+}
+const togglePower=()=>selectPower(power===1?0:1);
+function updatePowerUI(){
+  const m=cfg.getMana?cfg.getMana():0;
+  if(power===1&&m<POWER_COST){power=0;cv.style.cursor='pointer'}
+  pwEls.forEach((b,i)=>{
+    b.classList.toggle('sel',i===power);
+    if(i===1){const r=Math.min(1,m/POWER_COST);b.querySelector('.chg').style.height=(r*100)+'%';b.classList.toggle('ready',m>=POWER_COST);b.classList.toggle('off',m<POWER_COST);
+      b.querySelector('.nm').textContent=m>=POWER_COST?'Rayo':'◆ '+Math.min(m,POWER_COST)+'/'+POWER_COST}
+  });
+}
 const menu=document.getElementById('menu');
 function say(txt,ms=3200){const el=document.getElementById('hint');el.textContent=txt;el.classList.remove('gone');clearTimeout(say.t);say.t=setTimeout(()=>el.classList.add('gone'),ms)}
 const hideHint=()=>document.getElementById('hint').classList.add('gone');
@@ -3285,13 +3337,23 @@ on(document.getElementById('heal'),'click',()=>{
   stones.forEach(q=>q.active=true);resetBoat();spawnHydras();armed=false;strikes.length=0;updatePowerUI();projs.length=0;fxs.length=0;floats.length=0;
   gameOver=false;killed=0;elapsed=0;finished=false;select(0,false);say('Partida reiniciada');
 });
+let paused=false,mapOn=false;
+function setPaused(v){paused=v;$('pause').classList.toggle('on',v);if(v){mapOn=false;$('mini').classList.remove('on');drag=null}}
+on($('p-resume'),'click',()=>setPaused(false));
+on($('heal'),'click',()=>setPaused(false));on($('center'),'click',()=>setPaused(false));
+on($('pause'),'pointerdown',e=>e.stopPropagation());
 on(document.getElementById('newmap'),'click',()=>cfg.onNewMap());
 on(document.getElementById('exit'),'click',()=>cfg.onExit());
 on(document.getElementById('center'),'click',()=>{follow=true});
 on(window,'keydown',e=>{
-  if(e.key==='1')select(0,false);
-  if((e.key==='q'||e.key==='Q')&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))togglePower();
-  if(e.key==='Escape'){closeMenu();mode='move'}
+  const typing=/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+  if(typing||e.ctrlKey||e.metaKey||e.altKey||$('modal').classList.contains('on'))return;
+  if(e.key==='p'||e.key==='P'){setPaused(!paused);return}
+  if(paused){if(e.key==='Escape')setPaused(false);return}
+  if(e.key>='1'&&e.key<='5'){selectPower(+e.key-1)}
+  if(e.key==='q'||e.key==='Q')togglePower();
+  if(e.key==='Tab'){e.preventDefault();mapOn=!mapOn;$('mini').classList.toggle('on',mapOn);if(mapOn)updateHud()}
+  if(e.key==='Escape'){if(mapOn){mapOn=false;$('mini').classList.remove('on')}else{closeMenu();mode='move';if(power){power=0;cv.style.cursor='pointer';updatePowerUI()}}}
   if(e.key===' '){follow=true;e.preventDefault()}
   if(e.key==='r'||e.key==='R'){vis.fill(1);for(let i=0;i<vis.length;i++)visImg.data[i*4+3]=255;vctx.putImageData(visImg,0,0)}
 });
@@ -3695,7 +3757,48 @@ function screenToTile(X,Y){
   return {x:Math.floor((a+b)/2),y:Math.floor((b-a)/2)};
 }
 let drag=null;
+on(cv,'contextmenu',e=>e.preventDefault());
+function tapRun(x,y){   // doble toque/clic: el héroe corre
+  const now=performance.now();
+  if(lastTap&&now-lastTap.t<340&&Math.hypot(x-lastTap.x,y-lastTap.y)<34){const h=heroes[sel];if(h&&!h.dead&&h.path&&h.path.length){h.run=true;say('¡A la carrera!',900)}lastTap=null}
+  else lastTap={t:now,x,y};
+}
+// clic izquierdo = ejecutar el poder elegido · clic derecho = mover / atacar como siempre
+function pickEnemy(wxp,wyp){
+  let an=null,bd=1e9;
+  for(const a of animals.concat(hydras)){
+    if(a.dead)continue;const p=hpos(a);
+    if(Math.abs(wxp-p[0])<(a.sc||1.2)*20&&wyp>p[1]-a.H&&wyp<p[1]+9){const d=Math.abs(wxp-p[0])+Math.abs(wyp-(p[1]-a.H*.3));if(d<bd){bd=d;an=a}}
+  }
+  return an;
+}
+function leftClick(X,Y){
+  if(paused)return;
+  if(mode==='attack'){handleClick(X,Y);return}
+  const h=heroes[sel];if(!h||h.dead)return;
+  const wxp=X-vw/2+camX,wyp=Y-vh/2+camY;
+  if(power===1){
+    let an=pickEnemy(wxp,wyp);
+    if(!an){const t=screenToTile(X,Y);let bd=3.2;for(const a of animals.concat(hydras)){if(a.dead)continue;const d=Math.hypot(a.px-(t.x+.5),a.py-(t.y+.5));if(d<bd){bd=d;an=a}}}
+    if(!an){say('Haz clic sobre un enemigo para lanzar el Rayo',2200);return}
+    castRayo(h,an);return;
+  }
+  const an=pickEnemy(wxp,wyp);
+  if(an){orderAttack(h,an);return}
+  let bd=1e9,cr=null;for(const c of mcrys){if(c.gone)continue;if(Math.abs(wxp-c.wx)<24&&wyp>c.wy-58&&wyp<c.wy+10){const d=Math.abs(wxp-c.wx)+Math.abs(wyp-(c.wy-22));if(d<bd){bd=d;cr=c}}}
+  if(cr){orderAttack(h,cr);return}
+  say('Clic derecho: moverte · clic izquierdo sobre un enemigo: atacar',2600);
+}
+function castRayo(h,an){
+  if((cfg.getMana?cfg.getMana():0)<POWER_COST){selectPower(0);return}
+  if(cfg.onMana)cfg.onMana(-(cfg.getMana?cfg.getMana():POWER_COST));   // el Rayo vacía el maná: hay que volver a juntar 40
+  const sd=(an.px-h.px)-(an.py-h.py);if(Math.abs(sd)>.001)h.face=sd>0?1:-1;
+  if(Math.hypot(an.px-h.px,an.py-h.py)>.01)h.dir=spdDir(an.px-h.px,an.py-h.py);
+  applyHit({e:an,a:h,smite:true});
+  power=0;cv.style.cursor='pointer';updatePowerUI();
+}
 on(cv,'pointerdown',e=>{
+  if(e.button===2){if(paused)return;handleClick(e.clientX,e.clientY);tapRun(e.clientX,e.clientY);return}
   if(e.button>0)return;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   drag={x:e.clientX,y:e.clientY,cx:camX,cy:camY,moved:false};
@@ -3706,14 +3809,13 @@ on(cv,'pointermove',e=>{
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;follow=false;cv.style.cursor='grabbing';closeMenu()}
     if(drag.moved){camX=drag.cx-dx;camY=drag.cy-dy;clampCam()}
-  }else cv.style.cursor=mode==='attack'?'crosshair':'pointer';
+  }else cv.style.cursor=(mode==='attack'||power===1)?'crosshair':'pointer';
 });
 on(cv,'pointerup',e=>{
-  if(!drag)return;const d=drag;drag=null;cv.style.cursor=mode==='attack'?'crosshair':'pointer';
-  if(!d.moved){handleClick(e.clientX,e.clientY);
-    const now=performance.now();
-    if(lastTap&&now-lastTap.t<340&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<34){const h=heroes[sel];if(h&&!h.dead&&h.path&&h.path.length){h.run=true;say('¡A la carrera!',900)}lastTap=null}
-    else lastTap={t:now,x:e.clientX,y:e.clientY};
+  if(!drag)return;const d=drag;drag=null;cv.style.cursor=(mode==='attack'||power===1)?'crosshair':'pointer';
+  if(!d.moved){
+    if(e.pointerType==='mouse')leftClick(e.clientX,e.clientY);
+    else{if(power===1)leftClick(e.clientX,e.clientY);else{handleClick(e.clientX,e.clientY);tapRun(e.clientX,e.clientY)}}
   }
 });
 on(cv,'pointercancel',()=>{drag=null});
@@ -3761,6 +3863,7 @@ function handleClick(X,Y){
 let last=performance.now(),statCount=0;
 function frame(now){
   if(!alive)return;
+  if(paused){last=now;raf=requestAnimationFrame(frame);return}
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 
   // héroes
@@ -3971,14 +4074,10 @@ function frame(now){
 /* ───────────── HUD ───────────── */
 const mini=document.getElementById('miniCanvas'),mctx=mini.getContext('2d');
 const tiny=document.createElement('canvas');tiny.width=tiny.height=N;
-const tctx=tiny.getContext('2d'),timg=tctx.createImageData(N,N),MS=76/N;
+const tctx=tiny.getContext('2d'),timg=tctx.createImageData(N,N),MS=76/N,MZ=4;
 function updateHud(){
-  let seen=0;
-  for(const i of mainTiles){if(visAt(i%N,(i/N)|0)>.5)seen++}
-  const p=Math.round(seen/landCount*100);
-  document.getElementById('pct').textContent=p+'%';
   {const s=Math.floor(elapsed);document.getElementById('goal').innerHTML=`<b>${BIO.name}</b> · Nivel ${cfg.level}<br>Animales: <b>${killed}/${totalAnimals}</b> · ⏱ ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
-  document.getElementById('fill').style.width=p+'%';updatePowerUI();
+  updatePowerUI();
   heroes.forEach(h=>{h.hpEl.style.width=(h.hp/h.maxHp*100)+'%';h.btn.classList.toggle('dead',h.dead)});
   const D=timg.data;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -3990,23 +4089,23 @@ function updateHud(){
   tctx.putImageData(timg,0,0);
   mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,mini.width,mini.height);
   mctx.imageSmoothingEnabled=false;
-  mctx.setTransform(MS,MS/2,-MS,MS/2,80,5);mctx.drawImage(tiny,0,0);mctx.setTransform(1,0,0,1,0,0);
-  const mp=(px,py)=>[80+(px-py)*MS,5+(px+py)*MS/2];
-  for(const q of stones){if(q.active&&visAt(q.x,q.y)>.6){const m=mp(q.x,q.y);mctx.fillStyle='#8fe3a0';mctx.fillRect(m[0]-1,m[1]-1,3,3)}}
-  for(const q of portals){if(visAt(q.x,q.y)>.6){const m=mp(q.x+.5,q.y+.5);mctx.fillStyle='#b48cff';mctx.fillRect(m[0]-1.5,m[1]-1.5,4,4)}}
-  if(boat&&visAt(Math.floor(boat.px),Math.floor(boat.py))>.3){const m=mp(boat.px,boat.py);mctx.fillStyle='#e3dcc6';mctx.fillRect(m[0]-2,m[1]-2,4,4)}
+  mctx.setTransform(MS*MZ,MS*MZ/2,-MS*MZ,MS*MZ/2,80*MZ,5*MZ);mctx.drawImage(tiny,0,0);mctx.setTransform(1,0,0,1,0,0);
+  const mp=(px,py)=>[(80+(px-py)*MS)*MZ,(5+(px+py)*MS/2)*MZ];
+  for(const q of stones){if(q.active&&visAt(q.x,q.y)>.6){const m=mp(q.x,q.y);mctx.fillStyle='#8fe3a0';mctx.beginPath();mctx.arc(m[0],m[1],.55*MZ,0,7);mctx.fill()}}
+  for(const q of portals){if(visAt(q.x,q.y)>.6){const m=mp(q.x+.5,q.y+.5);mctx.fillStyle='#b48cff';mctx.beginPath();mctx.arc(m[0],m[1],.9*MZ,0,7);mctx.fill()}}
+  if(boat&&visAt(Math.floor(boat.px),Math.floor(boat.py))>.3){const m=mp(boat.px,boat.py);mctx.fillStyle='#e3dcc6';mctx.fillRect(m[0]-.8*MZ,m[1]-.8*MZ,1.6*MZ,1.6*MZ)}
   heroes.forEach((h,i)=>{
     const m=mp(h.px,h.py);
-    mctx.fillStyle=h.dead?'#555':h.col;mctx.strokeStyle=i===sel?'#f0e0a8':'#000';mctx.lineWidth=i===sel?1.6:1;
-    mctx.beginPath();mctx.arc(m[0],m[1],i===sel?3:2.3,0,7);mctx.fill();mctx.stroke();
+    mctx.fillStyle=h.dead?'#555':h.col;mctx.strokeStyle=i===sel?'#f0e0a8':'#000';mctx.lineWidth=(i===sel?1.6:1)*MZ*.6;
+    mctx.beginPath();mctx.arc(m[0],m[1],(i===sel?3:2.3)*MZ*.8,0,7);mctx.fill();mctx.stroke();
   });
 }
 
 /* ───────────── arranque ───────────── */
 resize();updateHud();last=performance.now();
-say('Derrota a los animales · los cristales dan maná (40 = Rayo, tecla Q) · los portales teletransportan',9000);spawnHydras();updatePowerUI();
+say('Clic derecho: moverte · clic izquierdo: usar el poder elegido (1–5) · Tab: mapa · P: pausa',9000);spawnHydras();updatePowerUI();
 raf=requestAnimationFrame(frame);
-return {win(){if(finished)return;finished=true;say('¡Todos los animales derrotados!',2500);setTimeout(()=>{if(alive)cfg.onWin({time:elapsed,killed:totalAnimals})},700)},stop(){alive=false;cancelAnimationFrame(raf);ac.abort();party.innerHTML='';closeMenu();clearTimeout(say.t);{const m=$('mana');m.classList.remove('ingame','ready','armed');m.style.pointerEvents='';m.style.cursor='';m.title='Maná'}}};
+return {win(){if(finished)return;finished=true;say('¡Todos los animales derrotados!',2500);setTimeout(()=>{if(alive)cfg.onWin({time:elapsed,killed:totalAnimals})},700)},stop(){alive=false;cancelAnimationFrame(raf);ac.abort();party.innerHTML='';closeMenu();clearTimeout(say.t);$('pause').classList.remove('on');$('mini').classList.remove('on');$('powers').innerHTML='';{const m=$('mana');m.classList.remove('ingame','ready','armed');m.style.pointerEvents='';m.style.cursor='';m.title='Maná'}}};
 
 }
 
