@@ -126,9 +126,12 @@
   #vol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#f0e0a8;border:1px solid #6a5426;box-shadow:0 0 6px rgba(0,0,0,.5)}
   #vol::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#f0e0a8;border:1px solid #6a5426}
   body.playing #audio{right:164px}
-  #scr-home{background:#0b0f0c 12% center/cover no-repeat;align-items:center;justify-content:flex-start}
+  #scr-home{background:#0b0f0c;align-items:center;justify-content:flex-start;overflow:hidden}
+  #home-fill,#home-art{position:absolute;inset:0;background-repeat:no-repeat}
+  #home-fill{background-size:cover;background-position:center;filter:blur(26px) brightness(.5);transform:scale(1.12)}
+  #home-art{background-size:auto 100%;background-position:12% 0}
   #scr-home::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,8,.55),rgba(6,10,8,0) 38%);pointer-events:none}
-  #home-menu,#home-set{position:relative;z-index:2;margin-left:clamp(28px,6.5vw,120px);margin-top:12vh;display:flex;flex-direction:column;gap:14px;width:clamp(190px,19vw,280px)}
+  #home-menu,#home-set{position:relative;z-index:2;margin-left:min(6.5vw,10vh);margin-top:12vh;display:flex;flex-direction:column;gap:14px;width:clamp(180px,min(19vw,27vh),280px)}
   #home-set{display:none;gap:16px;padding:20px 20px 18px;border-radius:14px;background:rgba(12,16,22,.82);border:1px solid rgba(201,170,105,.55);backdrop-filter:blur(4px);box-shadow:0 10px 34px rgba(0,0,0,.5)}
   #scr-home.set #home-menu{display:none}#scr-home.set #home-set{display:flex}
   #home-menu button.gold{text-align:center;font-size:18px;padding:14px 20px}
@@ -147,6 +150,7 @@
   .seg button:hover{background:rgba(60,50,24,.7)}
   .seg button.on{background:linear-gradient(#f0d58e,#c19b4f);color:#1a140a;font-weight:700}
   body.home #audio{display:none}
+  @media (min-aspect-ratio:178/100){#home-art{background-position:100% 0}#home-menu,#home-set{margin-left:calc(100vw - 177.8vh + min(6.5vw,10vh))}}
 </style>
 </head>
 <body>
@@ -164,6 +168,7 @@
 <button id="heal" class="hud">↺ Reiniciar nivel</button>
 <div id="audio"><input type="range" id="vol" min="0" max="100" value="100" title="Volumen" aria-label="Volumen"><button id="mute" title="Silenciar">🔊</button></div>
 <div id="scr-home" class="screen on">
+  <div id="home-fill"></div><div id="home-art"></div>
   <div id="home-menu"><button id="h-play" class="gold">Jugar</button><button id="h-set" class="dark">Ajustes</button></div>
   <div id="home-set">
     <h3>Ajustes</h3>
@@ -344,7 +349,7 @@ const DIFFS={easy:{hp:.75,dmg:.7},normal:{hp:1,dmg:1},hard:{hp:1.35,dmg:1.3}};
 function showHome(){
   stopGame();showScreen('scr-home');sceneTo('menu');
   $('scr-home').classList.remove('set');
-  if(window.HOME_BG)$('scr-home').style.backgroundImage='url('+window.HOME_BG+')';
+  if(window.HOME_BG){const u='url('+window.HOME_BG+')';$('home-fill').style.backgroundImage=u;$('home-art').style.backgroundImage=u}
 }
 function initHome(){
   const upd=()=>{
