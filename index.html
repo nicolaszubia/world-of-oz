@@ -264,7 +264,7 @@
 <div id="powers" class="hud"></div>
 <div id="menu" class="hud"></div>
 <div id="goal" class="panel hud"></div>
-<div id="pause" class="hud"><div class="pbox"><h2>Pausa</h2><div class="pdiv">◆</div><button id="p-resume">Continuar</button><button id="heal">↺ Reiniciar nivel</button><button id="center">◎ Centrar cámara</button><button id="newmap">🎲 Nuevo mapa</button><button id="exit">⌂ Mapa del mundo</button><p class="pk">1–5 poderes · clic derecho mover · doble clic correr · Tab mapa · P pausa</p></div></div>
+<div id="pause" class="hud"><div class="pbox"><h2>Pausa</h2><div class="pdiv">◆</div><button id="p-resume">Continuar</button><button id="heal">↺ Reiniciar nivel</button><button id="center">◎ Centrar cámara</button><button id="newmap">🎲 Nuevo mapa</button><button id="exit">⌂ Mapa del mundo</button><p class="pk">Flechas mover · R correr · 1–5 poderes · I mapa · P pausa</p></div></div>
 <div id="audio"><input type="range" id="vol" min="0" max="100" value="100" title="Volumen" aria-label="Volumen"><button id="mute" title="Silenciar">🔊</button></div>
 <div id="scr-home" class="screen on">
   <div id="home-fill"></div><div id="home-art"></div>
@@ -3337,7 +3337,7 @@ on(document.getElementById('heal'),'click',()=>{
   stones.forEach(q=>q.active=true);resetBoat();spawnHydras();armed=false;strikes.length=0;updatePowerUI();projs.length=0;fxs.length=0;floats.length=0;
   gameOver=false;killed=0;elapsed=0;finished=false;select(0,false);say('Partida reiniciada');
 });
-let paused=false,mapOn=false;
+let paused=false,mapOn=false,runMode=false;const heldK=new Set();
 function setPaused(v){paused=v;$('pause').classList.toggle('on',v);if(v){mapOn=false;$('mini').classList.remove('on');drag=null}}
 on($('p-resume'),'click',()=>setPaused(false));
 on($('heal'),'click',()=>setPaused(false));on($('center'),'click',()=>setPaused(false));
@@ -3352,11 +3352,15 @@ on(window,'keydown',e=>{
   if(paused){if(e.key==='Escape')setPaused(false);return}
   if(e.key>='1'&&e.key<='5'){selectPower(+e.key-1)}
   if(e.key==='q'||e.key==='Q')togglePower();
-  if(e.key==='Tab'){e.preventDefault();mapOn=!mapOn;$('mini').classList.toggle('on',mapOn);if(mapOn)updateHud()}
+  if(e.key==='i'||e.key==='I'){mapOn=!mapOn;$('mini').classList.toggle('on',mapOn);if(mapOn)updateHud()}
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();heldK.add(e.key);follow=true;hideHint()}
   if(e.key==='Escape'){if(mapOn){mapOn=false;$('mini').classList.remove('on')}else{closeMenu();mode='move';if(power){power=0;cv.style.cursor='pointer';updatePowerUI()}}}
   if(e.key===' '){follow=true;e.preventDefault()}
-  if(e.key==='r'||e.key==='R'){vis.fill(1);for(let i=0;i<vis.length;i++)visImg.data[i*4+3]=255;vctx.putImageData(visImg,0,0)}
+  if(e.key==='r'&&!e.repeat){runMode=!runMode;say(runMode?'Correr: activado (R)':'Correr: desactivado (R)',1200)}
+  if(e.key==='R'&&e.shiftKey&&!e.repeat){vis.fill(1);for(let i=0;i<vis.length;i++)visImg.data[i*4+3]=255;vctx.putImageData(visImg,0,0)}
 });
+on(window,'keyup',e=>{heldK.delete(e.key)});
+on(window,'blur',()=>heldK.clear());
 select(0,false);
 
 /* ───────────── bote: subir, bajar, navegar ───────────── */
@@ -3879,7 +3883,29 @@ function frame(now){
       else h.target=null;
       continue;
     }
-    if(!h.target&&!h.path.length&&!h.wantBoard){
+    let km=false;
+    if(h===heroes[sel]&&!paused&&heldK.size){
+      let ax=0,ay=0;
+      if(heldK.has('ArrowUp')){ax--;ay--}
+      if(heldK.has('ArrowDown')){ax++;ay++}
+      if(heldK.has('ArrowLeft')){ax--;ay++}
+      if(heldK.has('ArrowRight')){ax++;ay--}
+      if(ax||ay){
+        const l=Math.hypot(ax,ay),sp=SPEED*(runMode?2.3:1)*dt,nx=h.px+ax/l*sp,ny=h.py+ay/l*sp;
+        let mx=h.px,my=h.py;
+        if(walk(Math.floor(nx),Math.floor(ny))){mx=nx;my=ny}
+        else if(walk(Math.floor(nx),Math.floor(h.py))){mx=nx}
+        else if(walk(Math.floor(h.px),Math.floor(ny))){my=ny}
+        h.path=[];h.target=null;h.wantBoard=false;closeMenu();
+        const sd=ax-ay;if(Math.abs(sd)>.001)h.face=sd>0?1:-1;
+        if(mx!==h.px||my!==h.py){
+          h.px=mx;h.py=my;h.moving=true;km=true;h.run=runMode;h.phase=(h.phase||0)+dt*sp/dt*2.4;
+          const tk=Math.floor(h.px)+','+Math.floor(h.py);if(tk!==h.kTile){h.kTile=tk;checkStone(h,Math.floor(h.px),Math.floor(h.py))}
+        }else h.moving=false;
+        km=true;
+      }
+    }
+    if(!h.target&&!h.path.length&&!h.wantBoard&&!km){
       const th=animals.find(a=>!a.dead&&a.target===h&&Math.hypot(a.px-h.px,a.py-h.py)<=h.range+.3);if(th)h.target=th;
     }
     if(h.target){
@@ -3899,8 +3925,9 @@ function frame(now){
         }
       }
     }
-    moveAlong(h,dt,SPEED*(h.run?2.3:1),tg=>checkStone(h,tg.x,tg.y));
-    if(!h.path.length)h.run=false;
+    if(!km){moveAlong(h,dt,SPEED*(h.run?2.3:1),tg=>checkStone(h,tg.x,tg.y));
+    if(h.path.length&&runMode)h.run=true;
+    if(!h.path.length)h.run=false}
     if(h.moving){h.stepT=(h.stepT||0)-dt;if(h.stepT<=0){h.stepT=.24;if(h===heroes[sel])SFX.fx.step(cfg.biome);const p=hpos(h);emit(p[0]-h.face*4,p[1]+1,2,{type:'dust',col:DUST,sp:16,flat:.4,up:-9,grow:6,life:.55,r:2.4,a:.45})}}
     const onDock=dockT[idx(clamp(Math.floor(h.px),0,N-1),clamp(Math.floor(h.py),0,N-1))];
     h.z+=((onDock?DOCKY:0)-h.z)*Math.min(1,dt*10);
@@ -4103,7 +4130,7 @@ function updateHud(){
 
 /* ───────────── arranque ───────────── */
 resize();updateHud();last=performance.now();
-say('Clic derecho: moverte · clic izquierdo: usar el poder elegido (1–5) · Tab: mapa · P: pausa',9000);spawnHydras();updatePowerUI();
+say('Flechas: moverte · R: correr · clic izquierdo: usar el poder elegido (1–5) · I: mapa · P: pausa',9000);spawnHydras();updatePowerUI();
 raf=requestAnimationFrame(frame);
 return {win(){if(finished)return;finished=true;say('¡Todos los animales derrotados!',2500);setTimeout(()=>{if(alive)cfg.onWin({time:elapsed,killed:totalAnimals})},700)},stop(){alive=false;cancelAnimationFrame(raf);ac.abort();party.innerHTML='';closeMenu();clearTimeout(say.t);$('pause').classList.remove('on');$('mini').classList.remove('on');$('powers').innerHTML='';{const m=$('mana');m.classList.remove('ingame','ready','armed');m.style.pointerEvents='';m.style.cursor='';m.title='Maná'}}};
 
