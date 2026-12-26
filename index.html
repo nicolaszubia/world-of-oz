@@ -129,7 +129,7 @@
   #scr-home{background:linear-gradient(180deg,rgb(23,32,29) 0%,rgb(23,33,28) 8%,rgb(21,33,31) 17%,rgb(23,33,32) 25%,rgb(23,35,34) 33%,rgb(22,34,34) 42%,rgb(20,31,32) 50%,rgb(23,35,34) 58%,rgb(20,31,32) 67%,rgb(22,34,34) 75%,rgb(20,31,32) 83%,rgb(19,30,31) 92%,rgb(20,31,32) 100%);align-items:center;justify-content:flex-start;overflow:hidden}
   #home-fill,#home-art{position:absolute;inset:0;background-repeat:no-repeat}
   #home-fill{display:none}
-  #home-art{background-size:auto 100%;background-position:12% 0}
+  #home-art{background-size:cover;background-position:20% 0}
   #scr-home::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,8,.55),rgba(6,10,8,0) 38%);pointer-events:none}
   #home-menu,#home-set{position:relative;z-index:2;margin-left:min(6.5vw,10vh);margin-top:12vh;display:flex;flex-direction:column;gap:14px;width:clamp(180px,min(19vw,27vh),280px)}
   #home-set{display:none;gap:16px;padding:20px 20px 18px;border-radius:14px;background:rgba(12,16,22,.82);border:1px solid rgba(201,170,105,.55);backdrop-filter:blur(4px);box-shadow:0 10px 34px rgba(0,0,0,.5)}
@@ -150,7 +150,6 @@
   .seg button:hover{background:rgba(60,50,24,.7)}
   .seg button.on{background:linear-gradient(#f0d58e,#c19b4f);color:#1a140a;font-weight:700}
   body.home #audio{display:none}
-  @media (min-aspect-ratio:178/100){#home-art{background-position:100% 0}#home-menu,#home-set{margin-left:calc(100vw - 177.8vh + min(6.5vw,10vh))}}
 </style>
 </head>
 <body>
