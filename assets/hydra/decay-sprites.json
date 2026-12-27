@@ -1,0 +1,18 @@
+{
+  "id": "aquatic-hydra-decay",
+  "extends": "aquatic-hydra",
+  "frameWidth": 360,
+  "frameHeight": 360,
+  "directionConvention": "same as original hydra",
+  "directions": ["SE", "SW"],
+  "suggestedAnchorNormalized": {"x": 0.5, "y": 0.65},
+  "framePathTemplate": "sprites/{direction}/{frame}.png",
+  "afterExistingDeathAnimation": {"holdExistingFrame": "death_04", "durationMs": 3000},
+  "decay": {
+    "frames": ["decay_01", "decay_02", "decay_03", "decay_04", "decay_05", "decay_06"],
+    "durationMs": [750, 750, 750, 3500, 1500, 1500],
+    "loop": false,
+    "fadeOutLastMs": 1000,
+    "removeAfterCompletion": true
+  }
+}
