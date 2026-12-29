@@ -3393,7 +3393,7 @@ function groundDeco(g,X,Y,R3){
 function diamond(g,X,Y,s){g.beginPath();g.moveTo(X,Y-TH/2*s);g.lineTo(X+TW/2*s,Y);g.lineTo(X,Y+TH/2*s);g.lineTo(X-TW/2*s,Y);g.closePath()}
 const SHD=FX&&window.SHORE_DATA,SHI={};
 if(SHD)for(const k in SHD){const im=new Image();im.onload=()=>{if(typeof CHUNKS!=='undefined')CHUNKS.clear()};im.src='data:image/webp;base64,'+SHD[k].i;SHI[k]=im}
-const inlandW=(x,y)=>inb(x,y)&&!land[idx(x,y)]&&!ocean[idx(x,y)]&&!dockT[idx(x,y)]&&!brT[idx(x,y)];
+const inlandW=(x,y)=>inb(x,y)&&!land[idx(x,y)]&&!dockT[idx(x,y)]&&!brT[idx(x,y)];   // todo el agua: lagos, arroyos y costa
 function drawShoreBanks(g,x,y){ // orillas naturales de lagos y arroyos: overlay según el eje y el lado húmedo
   const FAM=['moss','sand','roots','slabs'];
   for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]]){
