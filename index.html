@@ -140,6 +140,7 @@
   #rc-tags span{font-size:11px;padding:3px 10px;border-radius:12px;background:rgba(240,213,142,.14);border:1px solid rgba(240,213,142,.35);color:#ecd9a2}
   #map-loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:22px;letter-spacing:.14em;color:#e8d7a8;background:#0a4a74;pointer-events:none}
   #rc-lock{font-size:12.5px;color:#f0b4a4;background:rgba(200,80,60,.14);border:1px solid rgba(240,140,120,.35);border-radius:8px;padding:7px 10px;margin:0 0 10px}
+  #rc-go{display:block;width:100%;box-sizing:border-box;padding-left:0;padding-right:0;text-align:center}
   #rc-go:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
   #modal{align-items:center;justify-content:center;background:rgba(4,8,16,.66);backdrop-filter:blur(3px);z-index:30}
   #modal .box{min-width:min(420px,90vw);box-sizing:border-box;padding:28px 34px 26px;text-align:center;border-radius:14px;background:linear-gradient(#1b2339,#0e1322);border:1px solid rgba(240,213,142,.7);box-shadow:0 20px 70px rgba(0,0,0,.65);animation:cardIn .5s ease both}
@@ -407,11 +408,11 @@
 <div id="menu" class="hud"></div>
 <div id="goal" class="panel hud"></div>
 <button id="bst-btn" type="button" class="hud" aria-label="Abrir el Bestiario (B)">📖 Bestiario <kbd>B</kbd></button>
-<div id="pause" class="hud"><div class="pbox"><h2>Pausa</h2><div class="pdiv">◆</div><button id="p-resume">Continuar</button><button id="heal">↺ Reiniciar nivel</button><button id="center">◎ Centrar cámara</button><button id="newmap">🎲 Nuevo mapa</button><button id="exit">⌂ Mapa del mundo</button><p class="pk">Flechas mover · R correr · 1–5 poderes · clic izq. lanzar · M mapa · I niebla · P pausa</p></div></div>
+<div id="pause" class="hud"><div class="pbox"><h2>Pausa</h2><div class="pdiv">◆</div><button id="p-resume">Continuar</button><button id="heal">↺ Reiniciar nivel</button><button id="center">◎ Centrar cámara</button><button id="newmap">🎲 Nuevo mapa</button><button id="exit">⌂ Mapa del mundo</button><p class="pk">WASD mover · R correr · 1–5 poder · J/K/L lanzar · I saltar · M mapa · T niebla · P pausa</p></div></div>
 <div id="audio"><input type="range" id="vol" min="0" max="100" value="30" title="Volumen" aria-label="Volumen"><button id="mute" title="Silenciar">🔊</button></div>
 <div id="scr-home" class="screen on">
   <div id="home-fill"></div><div id="home-art"></div>
-  <div id="home-menu"><button id="h-play" class="gold">Jugar</button><button id="h-set" class="dark">Ajustes</button></div>
+  <div id="home-menu"><button id="h-play" class="gold">Partida nueva</button><button id="h-cont" class="gold">Continuar partida previa</button><button id="h-set" class="dark">Ajustes</button></div>
   <div id="home-set">
     <h3>Ajustes</h3>
     <div class="srow"><span>Sonido</span><div class="seg" id="seg-snd"><button data-v="1">Activado</button><button data-v="0">Desactivado</button></div></div>
@@ -772,7 +773,8 @@ function initHome(){
     const sl=$('set-vol');sl.value=Math.round(v*100);sl.style.setProperty('--v',sl.value+'%');$('set-volv').textContent=sl.value+'%';
     if(window.audioUpd)window.audioUpd();
   };
-  $('h-play').addEventListener('click',()=>showTitle());
+  $('h-play').addEventListener('click',()=>{for(const k of Object.keys(progress.done))delete progress.done[k];mana=0;updateMana();writeSave();showTitle()});
+  $('h-cont').addEventListener('click',()=>showTitle());
   $('h-set').addEventListener('click',()=>{upd();$('scr-home').classList.add('set')});
   $('h-back').addEventListener('click',()=>$('scr-home').classList.remove('set'));
   $('hs-back').addEventListener('click',showHome);
@@ -1195,6 +1197,7 @@ function selectRegion(i){
   $('region-card').classList.add('on');renderCine();
 }
 loadSave();
+$('h-cont').style.display=(doneCount()>0||mana>0)?'':'none';
 
 /* ── modal ── */
 function showModal(title,lines,buttons,cls){
@@ -4269,7 +4272,7 @@ function drawParts(c){
     else{c.fillStyle=`rgba(${p.col},${al})`;c.beginPath();c.ellipse(p.x,p.y,p.r+p.grow*k,(p.r+p.grow*k)*.8,0,0,7);c.fill()}
   }
 }
-const hpos=e=>[OX+(e.px-e.py)*TW/2,OY+(e.px+e.py)*TH/2+(e.z||0)-(LV?zAt(e.px,e.py)*LH:0)];
+const hpos=e=>[OX+(e.px-e.py)*TW/2,OY+(e.px+e.py)*TH/2+(e.z||0)-(e.jz||0)-(LV?zAt(e.px,e.py)*LH:0)];
 const visAt=(x,y)=>vis[Math.floor((y+.5+PAD)*K)*VG+Math.floor((x+.5+PAD)*K)];
 const clampCam=()=>{
   camX=clamp(camX,0,WORLD_W);camY=clamp(camY,0,WORLD_H);
@@ -5110,14 +5113,21 @@ on(window,'keydown',e=>{
   if(paused){if(e.key==='Escape')setPaused(false);return}
   if(e.key>='1'&&e.key<='5'){selectPower(+e.key-1)}
   if(e.key==='m'||e.key==='M'){mapOn=!mapOn;$('mini').classList.toggle('on',mapOn);if(mapOn)updateHud()}
-  if((e.key==='i'||e.key==='I')&&!e.repeat)setFog(!fogOff);
+  if((e.key==='t'||e.key==='T')&&!e.repeat)setFog(!fogOff);
+  { const lk=e.key.length===1?e.key.toLowerCase():'';
+    if(lk&&'wasd'.includes(lk)){heldK.add(lk);follow=true;hideHint()}
+    if(!e.repeat&&lk){const h=heroes[sel];
+      if(lk==='i'&&h&&!h.dead&&!(h.jumpT>0)&&!h.aboard){h.jumpT=.55}
+      else if(lk==='j')keyCast('cursor');
+      else if(lk==='k')keyCast('near');
+      else if(lk==='l')keyCast('face')}}
   if((e.key==='b'||e.key==='B')&&!e.repeat&&!document.getElementById('bst')?.classList.contains('on')){BST.open($('bst-btn'));e.preventDefault()}
   if(e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();heldK.add(e.key);follow=true;hideHint()}
   if(e.key==='Escape'){if(mapOn){mapOn=false;$('mini').classList.remove('on')}else{closeMenu();mode='move';if(power){power=0;cv.style.cursor='pointer';updatePowerUI()}}}
   if(e.key===' '){follow=true;e.preventDefault()}
   if(e.key==='r'&&!e.repeat){runMode=!runMode;say(runMode?'Correr: activado (R)':'Correr: desactivado (R)',1200)}
 });
-on(window,'keyup',e=>{heldK.delete(e.key)});
+on(window,'keyup',e=>{heldK.delete(e.key);if(e.key.length===1)heldK.delete(e.key.toLowerCase())});
 on(window,'blur',()=>heldK.clear());
 select(0,false);
 
@@ -6057,12 +6067,12 @@ function spawnWhale(t){
 
 /* ───────────── niebla ───────────── */
 let fogOff=false,visBak=null;
-function setFog(off){   // I: quitar / volver a poner la niebla negra (lo explorado se conserva)
+function setFog(off){   // T: quitar / volver a poner la niebla negra (lo explorado se conserva)
   if(off===fogOff)return;fogOff=off;
   if(off){visBak=new Float32Array(vis);vis.fill(1);for(let i=0;i<vis.length;i++)visImg.data[i*4+3]=255}
   else{vis.set(visBak);for(let i=0;i<vis.length;i++)visImg.data[i*4+3]=Math.round(vis[i]*255);visBak=null}
-  vctx.putImageData(visImg,0,0);if(mapOn)updateHud();
-  say(off?'Niebla quitada · todo el campo revelado (I para volver)':'Niebla restaurada',2200);
+  vctx.putImageData(visImg,0,0);visDirty=true;if(mapOn)updateHud();
+  say(off?'Niebla quitada · todo el campo revelado (T para volver)':'Niebla restaurada',2200);
 }
 function updateVis(dt){
   if(fogOff)return;
@@ -6079,18 +6089,20 @@ function updateVis(dt){
       if(target>v+.003){vis[k]=v+(target-v)*rate;visImg.data[k*4+3]=Math.round(vis[k]*255);ch=true}
     }
   }
-  if(ch)vctx.putImageData(visImg,0,0);
+  if(ch){vctx.putImageData(visImg,0,0);visDirty=true}
 }
+const visB=document.createElement('canvas');visB.width=visB.height=VG;const bctx=visB.getContext('2d');let visDirty=true;
 function drawFog(){
   fctx.setTransform(1,0,0,1,0,0);
   fctx.globalCompositeOperation='source-over';
-  fctx.fillStyle='rgba(7,10,22,.975)';fctx.fillRect(0,0,fogLayer.width,fogLayer.height);
+  fctx.clearRect(0,0,fogLayer.width,fogLayer.height);fctx.fillStyle='rgba(7,10,22,.7)';fctx.fillRect(0,0,fogLayer.width,fogLayer.height);
   fctx.globalCompositeOperation='destination-out';
   fctx.imageSmoothingEnabled=true;fctx.imageSmoothingQuality='high';
   fctx.setTransform(dpr,0,0,dpr,(vw/2-camX)*dpr,(vh/2-camY)*dpr);
   const a=TW/2/K,b=TH/2/K;
   fctx.transform(a,b,-a,b,OX,OY-PAD*TH);
-  fctx.drawImage(visCv,0,0);
+  if(visDirty){bctx.clearRect(0,0,VG,VG);bctx.filter='blur(1.8px)';bctx.drawImage(visCv,0,0);bctx.filter='none';visDirty=false}
+  fctx.drawImage(visB,0,0);
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(fogLayer,0,0);
 }
 function drawDiamondOutline(c,x,y,col,w){c.strokeStyle=col;c.lineWidth=w;diamond(c,cx(x,y),cy(x,y),.94);c.stroke()}
@@ -6223,11 +6235,25 @@ function tapRun(x,y){   // doble toque/clic: el héroe corre
 function pickEnemy(wxp,wyp){
   let an=null,bd=1e9;
   for(const a of animals.concat(hydras)){
-    if(a.dead||a.hidden)continue;const p=hpos(a);
+    if(a.dead||a.hidden||!monVis(a))continue;const p=hpos(a);
     if(Math.abs(wxp-p[0])<(a.sc||1.2)*20&&wyp>p[1]-a.H&&wyp<p[1]+9){const d=Math.abs(wxp-p[0])+Math.abs(wyp-(p[1]-a.H*.3));if(d<bd){bd=d;an=a}}
   }
   return an;
 }
+let mouseXY=null;
+function keyCast(how){ // J: sobre el cursor · K: al enemigo más cercano · L: hacia donde mira el héroe
+  if(paused)return;const h=heroes[sel];if(!h||h.dead)return;
+  if(how==='cursor'){if(mouseXY)leftClick(mouseXY[0],mouseXY[1]);else say('Mueve el ratón para apuntar',1500);return}
+  let near=null,bd=1e9;for(const a of foes()){if(!monVis(a))continue;const d=Math.hypot(a.px-h.px,a.py-h.py);if(d<bd){bd=d;near=a}}
+  const c=power>0?heroCfg(h)[power]:null;
+  if(how==='near'){
+    if(!near){say('No hay enemigos a la vista',1500);return}
+    if(power>0)castPower(h,power,{x:near.px,y:near.py,e:near});else orderAttack(h,near);return}
+  const d=h.aimD||[1,1],l=Math.hypot(d[0],d[1])||1,r=(c&&c.range)||6;
+  if(power>0)castPower(h,power,{x:h.px+d[0]/l*r,y:h.py+d[1]/l*r,e:c.kind==='point'?null:near});
+  else if(near)orderAttack(h,near);else say('Elige un poder (1–5) o acércate a un enemigo',1800);
+}
+const monVis=a=>{if(!fogOff)return visAt(a.px,a.py)>.3;for(const h of heroes)if(!h.dead&&Math.hypot(h.px-a.px,h.py-a.py)<R_VIS*.9)return true;return false};
 function leftClick(X,Y){
   if(paused)return;
   if(mode==='attack'){handleClick(X,Y);return}
@@ -6256,6 +6282,7 @@ on(cv,'pointerdown',e=>{
   drag={x:e.clientX,y:e.clientY,cx:camX,cy:camY,moved:false};
 });
 on(cv,'pointermove',e=>{
+  mouseXY=[e.clientX,e.clientY];
   hover=e.pointerType==='mouse'?screenToTile(e.clientX,e.clientY):null;
   if(drag){
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -6285,7 +6312,7 @@ function handleClick(X,Y){
   // animal
   let an=null;bd=1e9;
   for(const a of animals.concat(hydras)){
-    if(a.dead||a.hidden)continue;const p=hpos(a);
+    if(a.dead||a.hidden||!monVis(a))continue;const p=hpos(a);
     if(Math.abs(wxp-p[0])<(a.sc||1.2)*20&&wyp>p[1]-a.H&&wyp<p[1]+9){const d=Math.abs(wxp-p[0])+Math.abs(wyp-(p[1]-a.H*.3));if(d<bd){bd=d;an=a}}
   }
   if(an){orderAttack(heroes[sel],an);return}
@@ -6342,13 +6369,15 @@ function frame(now){
       else h.target=null;
       continue;
     }
+    if(h.jumpT>0){h.jumpT-=dt;h.jz=h.jumpT>0?Math.sin(Math.PI*(1-h.jumpT/.55))*22:0}
     let km=false;
     if(h===heroes[sel]&&!paused&&heldK.size&&!(h.rootT>0)&&!h.chg&&!h.shd){
       let ax=0,ay=0;
-      if(heldK.has('ArrowUp')){ax--;ay--}
-      if(heldK.has('ArrowDown')){ax++;ay++}
-      if(heldK.has('ArrowLeft')){ax--;ay++}
-      if(heldK.has('ArrowRight')){ax++;ay--}
+      if(heldK.has('ArrowUp')||heldK.has('w')){ax--;ay--}
+      if(heldK.has('ArrowDown')||heldK.has('s')){ax++;ay++}
+      if(heldK.has('ArrowLeft')||heldK.has('a')){ax--;ay++}
+      if(heldK.has('ArrowRight')||heldK.has('d')){ax++;ay--}
+      if(ax||ay)h.aimD=[ax,ay];
       if(ax||ay){
         const l=Math.hypot(ax,ay),sp=SPEED*(runMode?2.3:1)*(h.fury>0?(h.furySpd||1):1)*(h.invisT>0?(h.invSpd||1):1)*dt,nx=h.px+ax/l*sp,ny=h.py+ay/l*sp;
         let mx=h.px,my=h.py;
@@ -6427,7 +6456,7 @@ function frame(now){
   for(let i=animals.length-1;i>=0;i--){updateAnimal(animals[i],dt);{const an=animals[i];if(an.moving&&!an.dead){an.stepT=(an.stepT||0)-dt;if(an.stepT<=0){an.stepT=.22;const p=hpos(an);emit(p[0]-an.face*6,p[1]+1,1,{type:'dust',col:DUST,sp:14,flat:.4,up:-8,grow:5,life:.5,r:2.2,a:.4})}}}if(animals[i].dead&&animals[i].deadT>(animals[i].corpse||7))animals.splice(i,1)}
   if(!finished){
     elapsed+=dt;
-    if(sancGoal()&&!bossGate()){finished=true;say(bossList.length>1?'¡Los Titanes han caído! Región conquistada':bossE?'¡'+bossE.name+' derrotado! Región conquistada':'¡Todos los animales derrotados!',4000);setTimeout(()=>{if(alive)cfg.onWin({time:elapsed,killed})},bossE?2600:1500)}
+    if(sancGoal()&&!bossGate()){finished=true;say(bossList.length>1?'¡Los Titanes han caído! Región conquistada':bossE?'¡'+bossE.name+' derrotado! Región conquistada':'¡Todos los animales derrotados!',4000);setTimeout(()=>{if(alive)cfg.onWin({time:elapsed,killed})},bossE?Math.round(BOSS_LIFE*1000)+800:1500)}
     else if(gameOver){finished=true;setTimeout(()=>{if(alive)cfg.onLose({time:elapsed,killed})},1700)}
   }
   for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.t+=dt;if(p.t>=p.dur){applyHit(p);projs.splice(i,1)}}
@@ -6507,10 +6536,10 @@ function frame(now){
   // entidades dinámicas mezcladas con los objetos fijos por profundidad
   const dyn=[];
   heroes.forEach((h,i)=>dyn.push({d:h.aboard&&h.boat?h.boat.px+h.boat.py+.05:h.px+h.py,f:()=>{const p=hpos(h);drawHeroPw(ctx,p,h,t,()=>drawHero(ctx,p[0],p[1]+2,t,h,i===sel,false))}}));
-  animals.forEach(a=>dyn.push({d:a.px+a.py,f:()=>{const p=hpos(a);drawAnimal(ctx,p[0],p[1],t,a);drawStatus(ctx,p[0],p[1],a,t)}}));
+  animals.forEach(a=>monVis(a)&&dyn.push({d:a.px+a.py,f:()=>{const p=hpos(a);drawAnimal(ctx,p[0],p[1],t,a);drawStatus(ctx,p[0],p[1],a,t)}}));
   sanct.forEach(q=>dyn.push({d:q.x+q.y+1,f:()=>drawSanct(ctx,q,t)}));
   cardDrops.forEach(q=>dyn.push({d:q.x+q.y,f:()=>drawCard(ctx,q,t)}));
-  hydras.forEach(a=>dyn.push({d:a.px+a.py,f:()=>{const p=hpos(a);if(a.isBoss)drawBoss(ctx,p[0],p[1],t,a);else drawHydra(ctx,p[0],p[1],t,a);
+  hydras.forEach(a=>monVis(a)&&dyn.push({d:a.px+a.py,f:()=>{const p=hpos(a);if(a.isBoss)drawBoss(ctx,p[0],p[1],t,a);else drawHydra(ctx,p[0],p[1],t,a);
     if(!a.dead&&!a.isBoss&&(a.hp<a.maxHp||mode==='attack')){const bw=40,r=a.hp/a.maxHp;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(p[0]-bw/2-1,p[1]-a.H-6,bw+2,6);ctx.fillStyle='#b8453a';ctx.fillRect(p[0]-bw/2,p[1]-a.H-5,bw*r,4)}}}));
   for(const bt of boats)dyn.push({d:bt.px+bt.py,f:()=>{const p=hpos(bt);drawBoat(ctx,p[0],p[1],t,bt)}});
   dyn.sort((a,b)=>a.d-b.d);
@@ -6621,7 +6650,7 @@ function updateHud(){
 
 /* ───────────── arranque ───────────── */
 resize();updateHud();last=performance.now();
-say('Flechas: moverte · R: correr · 1–5: poderes (clic izquierdo para lanzar) · M: mapa · I: quitar niebla · B: Bestiario · P: pausa',9000);spawnHydras();updatePowerUI();
+say('WASD/flechas: moverte · R: correr · 1–5: elegir poder · J/K/L: lanzarlo · I: saltar · M: mapa · T: quitar niebla · B: Bestiario · P: pausa',9000);spawnHydras();updatePowerUI();
 raf=requestAnimationFrame(frame);
 return {win(){if(finished)return;finished=true;say('¡Todos los animales derrotados!',2500);setTimeout(()=>{if(alive)cfg.onWin({time:elapsed,killed:totalAnimals})},700)},stop(){alive=false;hideBossUI();document.body.appendChild($('audio'));if(sancEl){sancEl.remove();sancEl=null}cancelAnimationFrame(raf);ac.abort();party.innerHTML='';closeMenu();clearTimeout(say.t);$('pause').classList.remove('on');$('mini').classList.remove('on');$('powers').innerHTML='';{const m=$('mana');m.classList.remove('ingame','ready','armed');m.style.pointerEvents='';m.style.cursor='';m.title='Maná'}}};
 
