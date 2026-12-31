@@ -92,8 +92,13 @@
   #scr-map{background:#06141f}
   #mapcv{position:absolute;inset:0;width:100%;height:100%;display:block}
   /* mapa cinemático: imagen + capa interactiva con la misma relación de aspecto 1871:841 */
-  #cmap-wrap{position:absolute;left:0;right:0;bottom:0;top:68px;overflow:auto;display:flex;background:#06141f;-webkit-overflow-scrolling:touch}
-  #cmap{position:relative;flex:none;margin:auto;width:calc(min(100vw,(100vh - 68px) * 1871 / 841) * var(--z,1));aspect-ratio:1871/841;container-type:inline-size}
+  #cmap-wrap{position:absolute;inset:0;overflow:auto;display:flex;background:transparent;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab}
+  #cmap-wrap::-webkit-scrollbar{display:none}
+  body.onmap #audio{display:none}
+  #cmap-img{filter:grayscale(1) brightness(.78) contrast(1.05);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+  #cmap-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) blur(40px) brightness(.26);transform:scale(1.15);pointer-events:none;user-select:none}
+  #cmap-col{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+  #cmap{position:relative;flex:none;margin:auto;width:min(100vw,100vh * 1871 / 841);aspect-ratio:1871/841;container-type:inline-size}
   #cmap-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
   #cmap-routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   #cmap-routes polyline{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -109,8 +114,8 @@
   #cmap-zoom button{all:unset;box-sizing:border-box;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer;font:700 22px Inter,sans-serif;color:#f0e0a8;background:rgba(8,18,28,.88);border:1px solid rgba(201,170,105,.7);box-shadow:0 2px 10px rgba(0,0,0,.5)}
   #cmap-zoom button:hover{background:rgba(36,55,47,.95);border-color:#ffe4a0}
   .cm.done .node{background:#2f6a49;border-color:#d6ffd6}
-  .cm.cur .node{background:#d9a93f;border-color:#fff3c4;color:#2a1c05;box-shadow:0 0 14px rgba(255,214,110,.85)}
-  .cm.cur .node::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,226,130,.8);animation:cmpulse 1.6s ease-out infinite}
+  .cm.cur .node{background:#5a6068;border-color:#cfd4da;color:#e8ebef;box-shadow:0 0 10px rgba(220,226,235,.45)}
+  .cm.cur .node::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(220,226,235,.55);animation:cmpulse 1.6s ease-out infinite}
   @keyframes cmpulse{from{transform:scale(.8);opacity:1}to{transform:scale(1.9);opacity:0}}
   .cm.locked .node{background:#2c3446;border-color:#8793ab;color:#cdd6e8}
   .cm.locked .label{border-color:rgba(140,152,176,.6);color:#a2acc0;background:rgba(10,16,30,.85)}
@@ -121,8 +126,8 @@
   .cm:focus-visible .label{outline:2px solid #ecd38b;outline-offset:3px}
   .cm.unlock .node{animation:cmunlock 1.8s ease-out}
   @keyframes cmunlock{0%{transform:translate(-50%,-50%) scale(.6);box-shadow:0 0 0 0 rgba(255,226,130,.95)}40%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 46px rgba(255,226,130,0)}}
-  .maptop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:16px;padding:14px 18px;pointer-events:none}
-  .maptop>*{pointer-events:auto}
+  .maptop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:16px;padding:14px 18px 40px;pointer-events:none;z-index:6;background:linear-gradient(rgba(4,12,18,.7),transparent)}
+  .maptop>*,.maptop>button.ghost{pointer-events:auto}
   .maptitle{font-family:'Cinzel',serif;font-weight:700;font-size:22px;letter-spacing:.12em;color:#fff;text-shadow:0 2px 10px rgba(0,30,70,.7)}
   .maptitle small{display:block;font-family:'Inter',sans-serif;font-weight:500;font-size:12px;letter-spacing:.06em;color:#d4ecfa;margin-top:2px}
   #region-card{position:absolute;left:50%;bottom:22px;width:min(440px,92vw);box-sizing:border-box;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:rgba(10,20,40,.88);border:1px solid rgba(240,213,142,.7);border-radius:12px;padding:16px 20px;box-shadow:0 10px 36px rgba(0,0,0,.5);backdrop-filter:blur(5px)}
@@ -426,9 +431,9 @@
 </div>
 <div id="scr-map" class="screen">
   <canvas id="mapcv" style="display:none"></canvas>
-  <div id="cmap-wrap"><div id="cmap"><img id="cmap-img" alt="Mapa de World of Oz" draggable="false"><svg id="cmap-routes" viewBox="0 0 1871 841" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
-  <div class="maptop"><button id="map-back" class="ghost">← Cambiar de héroe</button><div class="maptitle">Elige tu región<small id="map-level"></small></div><button id="map-reset" class="ghost" style="margin-left:auto;margin-right:158px">↺ Reiniciar progreso</button></div>
-  <div id="cmap-zoom"><button id="cz-out" type="button" aria-label="Alejar">−</button><button id="cz-in" type="button" aria-label="Acercar">+</button></div>
+  <img id="cmap-bg" alt="" draggable="false">
+  <div id="cmap-wrap"><div id="cmap"><img id="cmap-img" alt="Mapa de World of Oz" draggable="false"><img id="cmap-col" alt="" draggable="false"><svg id="cmap-routes" viewBox="0 0 1871 841" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+  <div class="maptop"><button id="map-back" class="ghost">← Cambiar de héroe</button><div class="maptitle">Elige tu región<small id="map-level"></small></div></div>
   <div id="map-loading">Dibujando el continente…</div>
   <div id="region-card"><div class="rc-top"><h3 id="rc-name"></h3><span id="rc-lvl"></span></div><p id="rc-desc"></p><div id="rc-lock" style="display:none"></div><div id="rc-tags"></div><button id="rc-go" class="gold">Jugar →</button></div>
 </div>
@@ -788,8 +793,8 @@ function updateMana(bump){const m=$('mana');m.querySelector('span').textContent=
 function addMana(n){mana=Math.max(0,mana+n);writeSave();updateMana(true)}
 function showScreen(name){
   for(const id of['scr-home','scr-title','scr-map','modal'])$(id).classList.toggle('on',id===name);
-  document.body.classList.toggle('playing',name==='game');document.body.classList.toggle('home',name==='scr-home');
-  $('mana').style.display=(name==='scr-title'||name==='scr-home')?'none':'flex';updateMana();
+  document.body.classList.toggle('playing',name==='game');document.body.classList.toggle('home',name==='scr-home');document.body.classList.toggle('onmap',name==='scr-map');
+  $('mana').style.display=(name==='scr-title'||name==='scr-home'||name==='scr-map')?'none':'flex';updateMana();
   cancelAnimationFrame(titleRaf);cancelAnimationFrame(mapRaf);
 }
 function stopGame(){if(current){current.stop();current=null}}
@@ -1129,7 +1134,7 @@ let cmBuilt=false;const cmEls=[],cmLines=[];
 function buildCine(){
   if(cmBuilt)return;cmBuilt=true;
   const box=$('cmap'),svg=$('cmap-routes');
-  $('cmap-img').src=window.CINE_MAP||'';
+  $('cmap-img').src=window.CINE_MAP||'';$('cmap-bg').src=window.CINE_MAP||'';$('cmap-col').src=window.CINE_MAP||'';
   const NS='http://www.w3.org/2000/svg';
   for(let i=0;i<10;i++){
     const a=CINE_REG[i],b=CINE_REG[i+1],pts=(a[0]*1871)+','+(a[1]*841)+' '+(b[0]*1871)+','+(b[1]*841);
@@ -1145,7 +1150,7 @@ function buildCine(){
     b.addEventListener('click',e=>{e.stopPropagation();selectRegion(i)});
     box.appendChild(b);cmEls.push(b);
   });
-  $('cmap-wrap').addEventListener('click',e=>{if(e.target.closest('.cm')||e.target.closest('#region-card'))return;selIdx=-1;$('region-card').classList.remove('on');renderCine()});
+  $('cmap-wrap').addEventListener('click',e=>{if(e.target.closest('.cm')||e.target.closest('#region-card')||Date.now()-($('cmap-wrap')._drag||0)<200)return;selIdx=-1;$('region-card').classList.remove('on');renderCine()});
 }
 function renderCine(){
   buildCine();
@@ -1157,17 +1162,24 @@ function renderCine(){
     if(unlockAnim&&unlockAnim.idx===i){b.classList.remove('unlock');void b.offsetWidth;b.classList.add('unlock')}
   });
   if(unlockAnim)unlockAnim=null;
+  { // color solo alrededor de las regiones completadas; el resto del mapa en gris
+    const ds=ALL.map((id,i)=>progress.done[id]?CINE_REG[i]:null).filter(Boolean),c=$('cmap-col');
+    const m=ds.length?ds.map(q=>`radial-gradient(circle at ${q[0]*100}% ${q[1]*100}%,#000 0,#000 6%,transparent 13%)`).join(','):'linear-gradient(transparent,transparent)';
+    c.style.webkitMaskImage=m;c.style.maskImage=m;
+  }
   cmLines.forEach((g,i)=>g.querySelector('.ln').classList.toggle('open',!!progress.done[ALL[i]]));
 }
-function updateMapTop(){$('map-level').textContent='Regiones completadas '+doneCount()+' / '+BIOME_ORDER.length+(isUnlocked('garden')&&!progress.done.garden?' · ¡Jardín desbloqueado!':'');renderCine()}
+function updateMapTop(){$('map-level').textContent='';renderCine()}
 let cmZoom=1;
 function setCmZoom(n){   // 1 = el mapa entero a la vista; más = acercar y desplazar
   const w=$('cmap-wrap'),fx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,w.scrollWidth),fy=(w.scrollTop+w.clientHeight/2)/Math.max(1,w.scrollHeight);
   cmZoom=Math.min(3,Math.max(1,n));$('cmap').style.setProperty('--z',cmZoom);
   w.scrollLeft=fx*w.scrollWidth-w.clientWidth/2;w.scrollTop=fy*w.scrollHeight-w.clientHeight/2;
 }
-$('cz-in').addEventListener('click',()=>setCmZoom(cmZoom+.5));
-$('cz-out').addEventListener('click',()=>setCmZoom(cmZoom-.5));
+{const w=$('cmap-wrap');let d=null;
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('.cm')||e.target.closest('#region-card'))return;d={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop,m:false}});
+  window.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4)d.m=true;if(d.m){w.scrollLeft=d.l-dx;w.scrollTop=d.t-dy;w.style.cursor='grabbing'}});
+  window.addEventListener('pointerup',()=>{if(d&&d.m)w._drag=Date.now();d=null;w.style.cursor=''},true)}
 function showMap(){
   setCmZoom(1);stopGame();showScreen('scr-map');sceneTo('menu');selIdx=-1;hoverIdx=-1;$('region-card').classList.remove('on');$('map-loading').style.display='none';updateMapTop();
   const w=$('cmap-wrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;w.scrollTop=(w.scrollHeight-w.clientHeight)/2;
@@ -1245,11 +1257,6 @@ function launch(biomeId){
 $('go-map').addEventListener('click',showMap);
 $('map-back').addEventListener('click',showTitle);
 $('rc-go').addEventListener('click',()=>{if(selIdx>=0&&isUnlocked(ALL[selIdx]))launch(ALL[selIdx])});
-$('map-reset').addEventListener('click',()=>{
-  const b=$('map-reset');
-  if(Date.now()-resetArm<3000){for(const k of Object.keys(progress.done))delete progress.done[k];mana=0;updateMana();writeSave();resetArm=0;b.textContent='↺ Reiniciar progreso';selIdx=-1;$('region-card').classList.remove('on');updateMapTop()}
-  else{resetArm=Date.now();b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(Date.now()-resetArm>=2900)b.textContent='↺ Reiniciar progreso'},3100)}
-});
 
 
 function hash(ix,iy){let h=(Math.imul(ix,374761393)+Math.imul(iy,668265263)+1274126177)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
